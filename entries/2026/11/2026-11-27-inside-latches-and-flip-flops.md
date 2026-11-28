@@ -4,7 +4,7 @@ date: 2026-11-27
 section: digital-design-verification
 order: 2
 ---
-Had the time, so figured I'd learn some more about these concepts.
+Had more time tonight, so figured I'd learn some more about these concepts and write a second blog entry for today..
 
 When designing digital logic for an FPGA or an ASIC, the part of the circuit doing the bulk of the work, like an adder, is all built from XOR, AND, etc. gates. When implementing a filter, where we want to take the output and route it back into the input, we will get a race condition where we lose control of what's happening. So we need to catch the data that is outputted, and then re-input it after some time, coordinated with a clock. This is done using latches and flip flops; they are for sequencing and data flow.
 
