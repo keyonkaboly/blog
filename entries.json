@@ -3,7 +3,7 @@
     {
       "slug": "digital-design-verification",
       "name": "Digital Design and Verification",
-      "count": 3
+      "count": 4
     },
     {
       "slug": "analog-ic-design",
@@ -47,6 +47,14 @@
     }
   ],
   "entries": [
+    {
+      "id": "2026-11-28-crossing-clock-domains",
+      "title": "Crossing Clock Domains in an FPGA",
+      "date": "2026-11-28",
+      "order": 1,
+      "section": "digital-design-verification",
+      "path": "entries/2026/11/2026-11-28-crossing-clock-domains.md"
+    },
     {
       "id": "2026-11-27-inside-latches-and-flip-flops",
       "title": "Inside Latches and Flip Flops",
