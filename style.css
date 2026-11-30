@@ -222,7 +222,7 @@ a { color: inherit; }
   border-radius: 4px;
 }
 .entry-body pre code { padding: 0; font-size: inherit; background: none; }
-.entry-body img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 2px; }
+.entry-body img { display: block; max-width: 100%; max-height: 480px; width: auto; height: auto; margin: 0 auto; border-radius: 2px; }
 .entry-body hr { margin: 2em 0; border: 0; text-align: center; }
 .entry-body hr::after { content: "⁂"; color: var(--ink-faint); }
 .entry-body table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 16px; }
