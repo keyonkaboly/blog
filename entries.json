@@ -3,7 +3,7 @@
     {
       "slug": "digital-design-verification",
       "name": "Digital Design and Verification",
-      "count": 5
+      "count": 6
     },
     {
       "slug": "analog-ic-design",
@@ -47,6 +47,14 @@
     }
   ],
   "entries": [
+    {
+      "id": "2026-11-30-more-in-depth-fifo",
+      "title": "More In-Depth Post on the FIFO",
+      "date": "2026-11-30",
+      "order": 1,
+      "section": "digital-design-verification",
+      "path": "entries/2026/11/2026-11-30-more-in-depth-fifo.md"
+    },
     {
       "id": "2026-11-29-asynchronous-fifos",
       "title": "Asynchronous FIFOs",
