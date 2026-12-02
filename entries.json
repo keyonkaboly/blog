@@ -3,7 +3,7 @@
     {
       "slug": "digital-design-verification",
       "name": "Digital Design and Verification",
-      "count": 6
+      "count": 7
     },
     {
       "slug": "analog-ic-design",
@@ -47,6 +47,14 @@
     }
   ],
   "entries": [
+    {
+      "id": "2026-12-01-intro-static-timing-analysis",
+      "title": "High-Level Introduction to Static Timing Analysis",
+      "date": "2026-12-01",
+      "order": 1,
+      "section": "digital-design-verification",
+      "path": "entries/2026/12/2026-12-01-intro-static-timing-analysis.md"
+    },
     {
       "id": "2026-11-30-more-in-depth-fifo",
       "title": "More In-Depth Post on the FIFO",
