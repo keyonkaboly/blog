@@ -13,7 +13,8 @@
   --wash: #f4eee2;
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Charter, Georgia, serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --bar-h: 58px;
+  --bar-h: 72px;
+  --title-size: 44px;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -35,7 +36,7 @@ a { color: inherit; }
 ::selection { background: #efd6c4; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
-/* ---------- top bar ---------- */
+/* ---------- top bar (holiday: glass title over twinkling lights) ---------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -45,11 +46,26 @@ a { color: inherit; }
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   padding: 0 12px;
-  background: rgba(235, 228, 213, 0.92);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--paper-edge);
+  overflow: hidden;
+  background:
+    radial-gradient(16% 150% at 3% 0%, rgba(122, 52, 52, 0.9), transparent 70%),
+    radial-gradient(18% 150% at 27% 0%, rgba(104, 26, 24, 0.75), transparent 70%),
+    radial-gradient(16% 150% at 52% 100%, rgba(98, 36, 22, 0.6), transparent 70%),
+    radial-gradient(18% 150% at 74% 0%, rgba(110, 24, 22, 0.8), transparent 70%),
+    radial-gradient(16% 160% at 98% 100%, rgba(140, 80, 46, 0.9), transparent 70%),
+    linear-gradient(180deg, #2a0a0b, #1a0506);
+  box-shadow: 0 6px 16px -8px rgba(30, 6, 6, 0.5);
 }
+.lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lights-fade { opacity: 0; }
+.topbar > .menu-btn, .topbar > .brand { position: relative; z-index: 1; }
+.topbar :focus-visible { outline-color: #ffd9a6; }
 
 .menu-btn {
   width: 44px;
@@ -61,10 +77,10 @@ a { color: inherit; }
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--ink);
+  color: #f6eee0;
   cursor: pointer;
 }
-.menu-btn:hover { background: rgba(43, 38, 34, 0.06); }
+.menu-btn:hover { background: rgba(255, 240, 220, 0.1); }
 .menu-btn span {
   display: block;
   width: 20px;
@@ -79,12 +95,21 @@ a { color: inherit; }
 
 .brand {
   justify-self: center;
-  font-size: 22px;
-  font-style: italic;
-  font-weight: 500;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 0;
   text-decoration: none;
+}
+.brand-text {
+  display: block;
+  font: italic 700 var(--title-size)/1.2 var(--serif);
+  letter-spacing: 1.5px;
+  --glass-puff: 0.018; /* evens out the thin parts of the italic so it reads as glass tubing */
+  color: #f3ecdd;
   white-space: nowrap;
 }
+/* once the glass lettering is drawn on the lights canvas, the real text only holds the link's place */
+.glass-on .brand-text { color: transparent; }
 
 /* ---------- section menu ---------- */
 .menu {
@@ -351,6 +376,7 @@ a { color: inherit; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 640px) {
+  :root { --bar-h: 60px; --title-size: 34px; }
   body { font-size: 18px; }
   .page {
     margin: 0;
