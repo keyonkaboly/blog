@@ -108,7 +108,7 @@
 
   // ---------- opening screen ----------
   // Shown on the home page (the inline script in index.html unhides it before the first paint).
-  // Red notes and hearts fall over the art; after 2 seconds the menu opens by itself.
+  // Chips and transistors fall over the art; after 5 seconds the menu opens by itself.
   let introTimer = 0, introDue = false, shower = null;
   const introOn = () => !intro.hidden && !intro.classList.contains('is-leaving');
 
@@ -118,7 +118,7 @@
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = () => { if (introOn() && !shower) shower = window.startShower(document.getElementById('intro-shower'), art, still); };
     if (window.startShower) (art.complete ? Promise.resolve() : art.decode()).then(start, start);
-    introTimer = setTimeout(() => { introDue = true; if (introOn() && menuList.children.length) setMenu(true); }, 2000);
+    introTimer = setTimeout(() => { introDue = true; if (introOn() && menuList.children.length) setMenu(true); }, 5000);
   }
 
   function closeIntro() {
@@ -282,7 +282,7 @@
     sections.forEach(s => sectionBySlug.set(s.slug, s));
     entries.forEach((e, i) => indexById.set(e.id, i));
     buildMenu();
-    if (introDue && introOn()) setMenu(true); // the entries took longer than the 2 seconds
+    if (introDue && introOn()) setMenu(true); // the entries took longer than the 5 seconds
     window.addEventListener('hashchange', route);
     route();
   }
