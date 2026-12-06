@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500;1,6..72,700&display=swap">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
   <header class="topbar">
@@ -19,6 +19,16 @@
     </button>
     <a class="brand" href="#/"><span class="brand-text">Keyon's Blog</span></a>
   </header>
+
+  <div class="intro" id="intro" hidden>
+    <img class="intro-art" id="intro-art" src="intro/cover.png" width="622" height="1367" alt="Keyon's Very Own Blog: A Keyon Kaboly Publication">
+    <canvas class="intro-shower" id="intro-shower" aria-hidden="true"></canvas>
+    <button class="menu-btn intro-btn" type="button" aria-label="Sections" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <!-- the opening screen is for the home page only; it's shown before the first paint so the blog doesn't flash first -->
+  <script>if (/^#?\/?$/.test(location.hash)) { document.getElementById('intro').hidden = false; document.body.classList.add('intro-on'); }</script>
 
   <nav class="menu" id="menu" aria-label="Sections" hidden>
     <p class="menu-label">Sections</p>
@@ -31,7 +41,8 @@
   <footer class="bottombar">topics of my interest. created by keyon kaboly</footer>
 
   <script src="vendor/marked.min.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="intro.js?v=10"></script>
+  <script src="app.js?v=9"></script>
   <script src="holiday.js?v=16"></script>
 </body>
 </html>

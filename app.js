@@ -7,6 +7,9 @@
   const menuBtn = document.getElementById('menu-btn');
   const menuList = document.getElementById('menu-list');
   const scrim = document.getElementById('scrim');
+  const intro = document.getElementById('intro');
+  const introBtn = intro.querySelector('.intro-btn');
+  const menuButtons = [menuBtn, introBtn];
 
   let sections = [];
   let entries = []; // newest first, as written by build.py
@@ -64,7 +67,13 @@
 
   // ---------- menu ----------
   function buildMenu() {
-    menuList.innerHTML = sections.map(s => `
+    const newest = entries[0];
+    const latest = newest
+      ? `<li class="menu-latest"><a href="#/" data-latest>
+          <span>Latest</span><span class="menu-count">${fmt(parseDate(newest.date), { month: 'short', day: 'numeric' })}</span>
+        </a></li>`
+      : '';
+    menuList.innerHTML = latest + sections.map(s => `
       <li><a href="${sectionHref(s.slug)}" data-slug="${esc(s.slug)}">
         <span>${esc(s.name)}</span><span class="menu-count">${s.count || ''}</span>
       </a></li>`).join('');
@@ -73,7 +82,7 @@
   function setMenu(open, moveFocus = false) {
     menu.hidden = !open;
     scrim.hidden = !open;
-    menuBtn.setAttribute('aria-expanded', String(open));
+    menuButtons.forEach(b => b.setAttribute('aria-expanded', String(open)));
     if (open && moveFocus) (menuList.querySelector('.is-active') || menuList.querySelector('a'))?.focus({ preventScroll: true });
   }
 
@@ -83,11 +92,48 @@
 
   // e.detail is 0 when the button was pressed from the keyboard
   menuBtn.addEventListener('click', e => setMenu(menu.hidden, e.detail === 0));
+  introBtn.addEventListener('click', e => { clearTimeout(introTimer); setMenu(menu.hidden, e.detail === 0); });
   scrim.addEventListener('click', () => setMenu(false));
-  menuList.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); }
+  menuList.addEventListener('click', e => {
+    if (!e.target.closest('a')) return;
+    setMenu(false);
+    // "Latest" from the opening screen doesn't change the address, so close the art here
+    closeIntro();
   });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!menu.hidden) { setMenu(false); (introOn() ? introBtn : menuBtn).focus(); }
+    else if (introOn()) closeIntro();
+  });
+
+  // ---------- opening screen ----------
+  // Shown on the home page (the inline script in index.html unhides it before the first paint).
+  // Red notes and hearts fall over the art; after 2 seconds the menu opens by itself.
+  let introTimer = 0, introDue = false, shower = null;
+  const introOn = () => !intro.hidden && !intro.classList.contains('is-leaving');
+
+  function openIntro() {
+    if (!introOn()) return;
+    const art = document.getElementById('intro-art');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = () => { if (introOn() && !shower) shower = window.startShower(document.getElementById('intro-shower'), art, still); };
+    if (window.startShower) (art.complete ? Promise.resolve() : art.decode()).then(start, start);
+    introTimer = setTimeout(() => { introDue = true; if (introOn() && menuList.children.length) setMenu(true); }, 2000);
+  }
+
+  function closeIntro() {
+    if (!introOn()) return;
+    clearTimeout(introTimer);
+    intro.classList.add('is-leaving');
+    document.body.classList.remove('intro-on');
+    const done = () => {
+      intro.hidden = true;
+      shower?.stop();
+      shower = null;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+    else setTimeout(done, 650);
+  }
 
   // ---------- views ----------
   function weekHtml(entry) {
@@ -204,6 +250,7 @@
   function route() {
     const token = ++renderToken;
     setMenu(false);
+    if (!/^#?\/?$/.test(location.hash)) closeIntro();
     const [kind, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
     const arg = decodeURIComponent(rest.join('/'));
 
@@ -229,14 +276,17 @@
       const hint = location.protocol === 'file:'
         ? ' Open it through a local server instead: run <code>python3 -m http.server</code> in the folder and visit localhost:8000.'
         : '';
+      closeIntro();
       return showMessage(`The journal couldn't be loaded.${hint}`);
     }
     sections.forEach(s => sectionBySlug.set(s.slug, s));
     entries.forEach((e, i) => indexById.set(e.id, i));
     buildMenu();
+    if (introDue && introOn()) setMenu(true); // the entries took longer than the 2 seconds
     window.addEventListener('hashchange', route);
     route();
   }
 
+  openIntro();
   init();
 })();
