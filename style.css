@@ -424,19 +424,45 @@ a { color: inherit; }
   height: 100%;
   pointer-events: none;
 }
-.intro-btn {
+/* the sections, one line each, spread down the left side from top to bottom */
+.intro-nav {
   position: absolute;
-  top: calc((var(--bar-h) - 44px) / 2);
-  left: 12px;
-  color: #fff;
+  inset: 0 auto 0 0;
+  width: calc(50vw - 23vh);   /* up to the edge of the art */
+  padding: 3vh 8px 3vh 40px;
 }
-.intro-btn:hover { background: rgba(255, 255, 255, 0.12); }
-.intro-btn:focus-visible { outline-color: #fff; }
+.intro-nav ul { display: flex; flex-direction: column; height: 100%; margin: 0; padding: 0; list-style: none; }
+.intro-nav li { flex: 1; min-height: 0; animation: intro-in 0.7s ease-out both; }
+.intro-nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  color: #fff;
+  font-size: clamp(14px, min(3vh, 1.75vw), 28px);
+  line-height: 1.15;
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.2s ease;
+}
+.intro-nav .menu-count { font-size: 0.65em; color: rgba(255, 255, 255, 0.6); transition: color 0.15s ease; }
+.intro-nav .menu-count:empty { display: none; }
+.intro-nav a:hover, .intro-nav a:focus-visible { color: #ff3a3a; transform: translateX(12px); }
+.intro-nav a:hover .menu-count, .intro-nav a:focus-visible .menu-count { color: inherit; }
+.intro-nav a:focus-visible { outline: none; }
+.intro-nav .menu-latest { margin: 0; padding: 0; border: 0; }
+.intro-nav .menu-latest a { font-style: italic; }
 body.intro-on { overflow: hidden; }
-body.intro-on .menu { z-index: 50; }
-body.intro-on .scrim { z-index: 45; background: transparent; }
+
+/* upright screens have no room beside the art: the sections go underneath it */
+@media (max-aspect-ratio: 5/4) {
+  .intro { grid-template-rows: minmax(0, 1fr) auto; }
+  .intro-art { height: 100%; }
+  .intro-nav { position: relative; inset: auto; width: 100%; padding: 20px 24px 14px; }
+  .intro-nav ul { height: auto; }
+  .intro-nav a { padding: 8px 0; font-size: 17px; }
+}
 
 .menu-latest { border-bottom: 1px solid var(--rule); margin-bottom: 6px; padding-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
-  .intro, .intro-art { transition: none; animation: none; }
+  .intro, .intro-art, .intro-nav li, .intro-nav a { transition: none; animation: none; }
 }

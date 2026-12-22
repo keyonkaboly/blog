@@ -10,12 +10,10 @@
   const SOLID_FROM = 395;      // above this row is the figure: pieces fall in front of her
   const CELL = 2;              // collision grid resolution, artwork px
   const GRAVITY = 1400;        // for sliding, artwork px per second²
-  const MAX_SETTLED = 260;
-const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pile slumps
+  const SIZE = 1.25;           // how large the pieces are drawn (1 is the original size)
+  const MAX_SETTLED = 170;
+  const MAX_DEPTH = 11 * SIZE; // loose pieces stack only a few deep before the pile slumps
 
-  function seeded(seed) {
-    return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  }
   const normal = rand => (rand() + rand() + rand() + rand() - 2) / 0.58; // ~ standard normal
 
   // ---------- the collision grid: the letters (and her feet), plus whatever has piled up ----------
@@ -90,11 +88,22 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
       flip: 1, rest: 1, lie: 1, air: 0, side: 0, pinned: 0, ghost: 0, blocked: 0,
       mu: heart ? 0.3 + rand() * 0.25 : 0.5 + rand() * 0.4,
       v: 0, alpha: 0,
+      // a second, slower sway on top of the first, so no path down repeats itself
+      sway: rand() * 26, swayW: 0.3 + rand() * 0.6, swayPhase: rand() * 6.283,
     };
+    // most flutter down as above; the others take a wide slow swoop, a long slant, or a quick wobble
+    const path = rand();
+    if (path < 0.22) {
+      p.glide = 150 + rand() * 130; p.w = 0.7 + rand() * 0.5;
+    } else if (path < 0.44) {
+      p.wind = (rand() < 0.5 ? -1 : 1) * (28 + rand() * 45); p.glide *= 0.5;
+    } else if (path < 0.58) {
+      p.glide = 14 + rand() * 14; p.w = 3 + rand() * 1.4; p.tilt *= 0.7;
+    }
     if (heart) {
-      p.r = 10 + rand() * 4.5;
+      p.r = (10 + rand() * 4.5) * SIZE;
     } else {
-      p.s = 1.2 + rand() * 0.35;
+      p.s = (1.2 + rand() * 0.35) * SIZE;
       p.L = 14 * p.s;          // half width, artwork px
       p.H = 14 * p.s;          // half height of the picture (chip.png is square)
     }
@@ -120,7 +129,7 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
     const h = halfThick(p), Lx = p.heart ? p.r * 0.6 : p.L * 0.85, yb = p.y + h;
     const gl = grid.ground(p.x - Lx, yb), gr = grid.ground(p.x + Lx, yb), gc = grid.ground(p.x, yb);
     // close enough to stand on: a small step down is followed, not fallen from
-    const near = g => g !== null && g - yb < 16 && yb - g < 18;
+    const near = g => g !== null && g - yb < 16 * SIZE && yb - g < 18 * SIZE;
     const nl = near(gl), nr = near(gr), nc = near(gc);
     if (nl && nr) {
       let y = (gl + gr) / 2;
@@ -132,10 +141,10 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
     return null;
   }
 
-  function fallStep(grid, p, dt) {
+  function fallStep(grid, p, dt, breeze) {
     p.t += dt;
     const ph = p.w * p.t + p.phase;
-    const targetVx = p.wind - p.glide * p.w * Math.sin(ph) * 0.5;
+    const targetVx = p.wind + breeze - p.glide * p.w * Math.sin(ph) * 0.5 + p.sway * Math.sin(p.swayW * p.t + p.swayPhase);
     p.vx += (targetVx - p.vx) * Math.min(1, dt * 3);
     const targetVy = p.vt * (p.heart ? 1 : 0.55 + 0.45 * Math.abs(Math.cos(ph)));
     p.vy += (targetVy - p.vy) * Math.min(1, dt * 2.5);
@@ -299,7 +308,8 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
     const ctx = canvas.getContext('2d');
     const settledCanvas = document.createElement('canvas');
     const sctx = settledCanvas.getContext('2d');
-    const rand = seeded(20091);
+    const rand = Math.random; // a different shower on every visit
+    const gust = [rand() * 6.283, rand() * 6.283];
     const grid = makeGrid(art);
     // once a picture arrives, redraw (anything that settled before it loaded is baked again)
     loadSprites(() => { if (canvas.width) { fit(); draw(); } });
@@ -335,10 +345,12 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
 
     function step(dt) {
       clock += dt;
+      // a light breeze that shifts back and forth, carrying everything in the air with it
+      const breeze = 11 * (Math.sin(clock * 0.31 + gust[0]) + Math.sin(clock * 0.13 + gust[1]));
       const bottom = (canvas.clientHeight - where.top) / where.s + 40;
       const next = [];
       for (const p of active) {
-        if (p.state === 'fall') fallStep(grid, p, dt); else groundStep(grid, p, dt);
+        if (p.state === 'fall') fallStep(grid, p, dt, breeze); else groundStep(grid, p, dt);
         if (p.state === 'ground' && p.still > 0.6 && Math.abs(p.th - p.alpha) < 0.02) {
           if (Math.abs(p.alpha) < 0.6) { settle(p); continue; }
           dropOff(p, 0.6); // never left propped up at a steep angle
@@ -363,10 +375,11 @@ const MAX_DEPTH = 11;        // loose pieces stack only a few deep before the pi
     }
 
     function tick(now) {
-      const dt = Math.min((now - (last || now)) / 1000, 1 / 30);
+      // a late frame is caught up in small steps, so the shower keeps its speed instead of slowing down
+      let behind = Math.min((now - (last || now)) / 1000, 0.15);
       last = now;
       where = place();
-      step(dt);
+      for (; behind > 0; behind -= 1 / 30) step(Math.min(behind, 1 / 30));
       draw();
       frame = requestAnimationFrame(tick);
     }

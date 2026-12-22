@@ -12,7 +12,7 @@ The menu button in the top bar lists the sections; a section page lists all of i
 - `index.html`, `style.css`, `app.js`: the site. `vendor/marked.min.js` renders markdown in the browser.
   After changing `style.css`, `app.js`, `holiday.js` or `intro.js`, bump the `?v=` number on their links in `index.html` so browsers drop cached copies.
 - `holiday.js`: the seasonal top bar. It draws glass lettering over coloured lights (which blink in three groups on a 4 second cycle) on the `#lights` canvas; the real `.brand-text` title underneath is made transparent once the drawing is ready.
-- `intro/cover.png`, `intro/chip.png`, `intro/transistor.png` and `intro.js`: the opening screen on the home page (deep links skip it). The art shows over black while chips and transistors drift down like paper, land on the letters, slide off slopes and pile up; after 5 seconds the menu opens, with "Latest" first.
+- `intro/cover.png`, `intro/chip.png`, `intro/transistor.png` and `intro.js`: the opening screen on the home page (deep links skip it). The art shows over black while chips and transistors drift down like paper (differently on every visit), land on the letters, slide off slopes and pile up. The sections are listed in white down the left side from the start, with "Latest" first; on upright screens they sit under the art. `holiday.js` draws nothing until this screen closes, so it can't make the shower stutter.
 - `README.md` must stay exactly `keyons blog`.
 
 ## Adding writing

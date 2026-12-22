@@ -432,8 +432,13 @@
     fadeTimer = setTimeout(() => { fade.width = fade.height = 1; }, 400);
   }
 
+  // While the opening screen covers the bar nothing here is built or drawn: making the glass takes
+  // long enough to freeze whatever is falling on that screen.
+  const covered = () => document.body.classList.contains("intro-on");
+
   let laidOut = "";
   function layout() {
+    if (covered()) return;
     // screen sharpness, times any pinch zoom (pinching magnifies the page without changing
     // devicePixelRatio, so the canvas would otherwise just be stretched)
     const pinch = window.visualViewport ? Math.max(1, window.visualViewport.scale || 1) : 1;
@@ -485,9 +490,18 @@
     : Promise.resolve();
   fontLoaded.catch(() => {}).then(() => { fontReady = true; layout(); });
 
+  if (covered()) {
+    new MutationObserver((_, watch) => {
+      if (covered()) return;
+      watch.disconnect();
+      // two frames later, so the opening screen has begun to fade before the glass is made
+      requestAnimationFrame(() => requestAnimationFrame(layout));
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
   if (reduceMotion) return;
   function frame(now) {
-    draw(now / 1000);
+    if (backdrop && !covered()) draw(now / 1000);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

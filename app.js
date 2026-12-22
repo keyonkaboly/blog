@@ -8,8 +8,7 @@
   const menuList = document.getElementById('menu-list');
   const scrim = document.getElementById('scrim');
   const intro = document.getElementById('intro');
-  const introBtn = intro.querySelector('.intro-btn');
-  const menuButtons = [menuBtn, introBtn];
+  const introList = document.getElementById('intro-list');
 
   let sections = [];
   let entries = []; // newest first, as written by build.py
@@ -73,7 +72,8 @@
           <span>Latest</span><span class="menu-count">${fmt(parseDate(newest.date), { month: 'short', day: 'numeric' })}</span>
         </a></li>`
       : '';
-    menuList.innerHTML = latest + sections.map(s => `
+    // the same list stands open on the opening screen
+    menuList.innerHTML = introList.innerHTML = latest + sections.map(s => `
       <li><a href="${sectionHref(s.slug)}" data-slug="${esc(s.slug)}">
         <span>${esc(s.name)}</span><span class="menu-count">${s.count || ''}</span>
       </a></li>`).join('');
@@ -82,7 +82,7 @@
   function setMenu(open, moveFocus = false) {
     menu.hidden = !open;
     scrim.hidden = !open;
-    menuButtons.forEach(b => b.setAttribute('aria-expanded', String(open)));
+    menuBtn.setAttribute('aria-expanded', String(open));
     if (open && moveFocus) (menuList.querySelector('.is-active') || menuList.querySelector('a'))?.focus({ preventScroll: true });
   }
 
@@ -92,24 +92,24 @@
 
   // e.detail is 0 when the button was pressed from the keyboard
   menuBtn.addEventListener('click', e => setMenu(menu.hidden, e.detail === 0));
-  introBtn.addEventListener('click', e => { clearTimeout(introTimer); setMenu(menu.hidden, e.detail === 0); });
   scrim.addEventListener('click', () => setMenu(false));
   menuList.addEventListener('click', e => {
-    if (!e.target.closest('a')) return;
-    setMenu(false);
-    // "Latest" from the opening screen doesn't change the address, so close the art here
-    closeIntro();
+    if (e.target.closest('a')) setMenu(false);
+  });
+  // "Latest" doesn't always change the address, so the opening screen is closed here and not only in route()
+  introList.addEventListener('click', e => {
+    if (e.target.closest('a')) closeIntro();
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!menu.hidden) { setMenu(false); (introOn() ? introBtn : menuBtn).focus(); }
+    if (!menu.hidden) { setMenu(false); menuBtn.focus(); }
     else if (introOn()) closeIntro();
   });
 
   // ---------- opening screen ----------
   // Shown on the home page (the inline script in index.html unhides it before the first paint).
-  // Chips and transistors fall over the art; after 5 seconds the menu opens by itself.
-  let introTimer = 0, introDue = false, shower = null;
+  // Chips and transistors fall over the art, with the sections listed down the left side.
+  let shower = null;
   const introOn = () => !intro.hidden && !intro.classList.contains('is-leaving');
 
   function openIntro() {
@@ -118,12 +118,10 @@
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = () => { if (introOn() && !shower) shower = window.startShower(document.getElementById('intro-shower'), art, still); };
     if (window.startShower) (art.complete ? Promise.resolve() : art.decode()).then(start, start);
-    introTimer = setTimeout(() => { introDue = true; if (introOn() && menuList.children.length) setMenu(true); }, 5000);
   }
 
   function closeIntro() {
     if (!introOn()) return;
-    clearTimeout(introTimer);
     intro.classList.add('is-leaving');
     document.body.classList.remove('intro-on');
     const done = () => {
@@ -282,7 +280,6 @@
     sections.forEach(s => sectionBySlug.set(s.slug, s));
     entries.forEach((e, i) => indexById.set(e.id, i));
     buildMenu();
-    if (introDue && introOn()) setMenu(true); // the entries took longer than the 5 seconds
     window.addEventListener('hashchange', route);
     route();
   }
