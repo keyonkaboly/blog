@@ -457,9 +457,27 @@ body.intro-on { overflow: hidden; }
 @media (max-aspect-ratio: 5/4) {
   .intro { grid-template-rows: minmax(0, 1fr) auto; }
   .intro-art { height: 100%; }
-  .intro-nav { position: relative; inset: auto; width: 100%; padding: 20px 24px 14px; }
-  .intro-nav ul { height: auto; }
-  .intro-nav a { padding: 8px 0; font-size: 17px; }
+  .intro-nav {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 560px;
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+  /* two tight columns, so the list takes about a third of the screen and the art keeps the rest */
+  .intro-nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; height: auto; }
+  .intro-nav a {
+    min-height: 44px;            /* a comfortable tap target */
+    gap: 6px;
+    padding: 4px 0;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .intro-nav .menu-count { font-size: 0.75em; }
+  .intro-nav a:hover, .intro-nav a:focus-visible { transform: none; }
+}
+@media (max-aspect-ratio: 5/4) and (max-height: 700px) {
+  .intro-nav a { min-height: 38px; font-size: 14px; }
 }
 
 .menu-latest { border-bottom: 1px solid var(--rule); margin-bottom: 6px; padding-bottom: 6px; }
